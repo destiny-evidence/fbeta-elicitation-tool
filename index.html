@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F-Beta Elicitation Tool</title>
+    <!-- Tailwind CSS for clean, modern styling -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between font-sans">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 py-6 px-8 shadow-sm">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">🎯 F-<sub>&beta;</sub> Optimizer</h1>
+            <span class="text-xs bg-indigo-50 text-indigo-700 font-medium px-2.5 py-1 rounded-full border border-indigo-200">Repository Evidence Classifier</span>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-4xl w-full mx-auto p-4 md:p-8 flex flex-col justify-center">
+        
+        <!-- Screen 1: Setup/Welcome -->
+        <div id="setup-screen" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-10 space-y-6">
+            <h2 class="text-2xl font-bold text-slate-900">Determine Your Classifier's Priorities</h2>
+            <p class="text-slate-600 leading-relaxed">
+                When building an AI evidence classifier, <strong>Precision</strong> (no irrelevant studies) is good, but so is <strong>Recall</strong> (not missing relevant studies). Since we can't have 100% of both, this tool will help us map out how we prefer to trade these off.
+            </p>
+            <div class="bg-slate-50 rounded-xl p-5 border border-slate-100 space-y-4">
+                <h3 class="text-sm font-semibold text-slate-700 uppercase tracking-wider">Simulation Parameters</h3>
+                <p class="text-sm text-slate-600">
+                    We will present concrete trade-offs based on our estimation of how the repository will look. Our query returns <strong id="display-total" class="text-slate-900">1,000</strong> possibly relevant documents, of which we think around <strong id="display-prevalence" class="text-slate-900">50%</strong> are truly relevant. 
+                </p>
+            </div>
+            
+            <button onclick="startSurvey()" class="w-full md:w-auto px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl shadow-sm transition-colors cursor-pointer text-center block border-none">
+                Start Trade-off Assessment &rarr;
+            </button>
+        </div>
+
+        <!-- Screen 2: Dynamic Question Engine -->
+        <div id="quiz-screen" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-10 space-y-8">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-4">
+                <span id="question-number" class="text-sm font-semibold text-indigo-600 tracking-wide uppercase">Scenario 1 of 4</span>
+                <div class="w-32 bg-slate-100 rounded-full h-2">
+                    <div id="progress-bar" class="bg-indigo-600 h-2 rounded-full transition-all duration-300" style="width: 25%"></div>
+                </div>
+            </div>
+
+            <h3 class="text-xl font-bold text-slate-900 text-center">Which classifier alternative would you prefer for the repository?</h3>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Option A -->
+                <button onclick="handleChoice('A')" class="group text-left border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/30 rounded-xl p-6 transition-all duration-200 cursor-pointer flex flex-col justify-between min-h-[220px]">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-lg font-bold text-slate-900 group-hover:text-indigo-700">Option A</span>
+                            <span class="text-xs font-semibold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded border border-emerald-200">Higher Precision</span>
+                        </div>
+                        <ul class="space-y-3 text-slate-600 text-sm">
+                            <li class="flex items-center"><span class="text-emerald-500 mr-2">✔</span> Catches <strong id="optA-good" class="text-slate-900 mx-1">X</strong> relevant climate/health papers</li>
+                            <li class="flex items-center"><span class="text-emerald-500 mr-2">❌</span> Misses <strong id="optA-missed" class="text-slate-900 mx-1">X</strong> relevant climate/health papers</li>
+                            <li class="flex items-center"><span class="text-amber-500 mr-2">⚠</span> Accidentally lets through <strong id="optA-junk" class="text-slate-900 mx-1">X</strong> junk papers</li>
+                        </ul>
+                    </div>
+                    <div class="mt-6 w-full text-center bg-slate-100 group-hover:bg-indigo-600 group-hover:text-white text-slate-700 py-2.5 rounded-lg text-sm font-medium transition-colors">Select Option A</div>
+                </button>
+
+                <!-- Option B -->
+                <button onclick="handleChoice('B')" class="group text-left border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/30 rounded-xl p-6 transition-all duration-200 cursor-pointer flex flex-col justify-between min-h-[220px]">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-lg font-bold text-slate-900 group-hover:text-indigo-700">Option B</span>
+                            <span class="text-xs font-semibold bg-sky-50 text-sky-700 px-2 py-0.5 rounded border border-sky-200">Higher Recall</span>
+                        </div>
+                        <ul class="space-y-3 text-slate-600 text-sm">
+                            <li class="flex items-center"><span class="text-emerald-500 mr-2">✔</span> Catches <strong id="optB-good" class="text-slate-900 mx-1">X</strong> relevant climate/health papers</li>
+                            <li class="flex items-center"><span class="text-emerald-500 mr-2">❌</span> Misses <strong id="optB-missed" class="text-slate-900 mx-1">X</strong> relevant climate/health papers</li>
+                            <li class="flex items-center"><span class="text-amber-500 mr-2">⚠</span> Accidentally lets through <strong id="optB-junk" class="text-slate-900 mx-1">X</strong> junk papers</li>
+                        </ul>
+                    </div>
+                    <div class="mt-6 w-full text-center bg-slate-100 group-hover:bg-indigo-600 group-hover:text-white text-slate-700 py-2.5 rounded-lg text-sm font-medium transition-colors">Select Option B</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Screen 3: Results & Optimization Dashboard -->
+        <div id="results-screen" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-10 space-y-8">
+            <div class="text-center space-y-2">
+                <span class="text-xs bg-emerald-100 text-emerald-800 font-bold tracking-wider uppercase px-3 py-1 rounded-full">Analysis Complete</span>
+                <h2 class="text-3xl font-black text-slate-900">Your Optimization Persona</h2>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6 bg-slate-50 rounded-2xl p-6 border border-slate-100 text-center md:text-left items-center">
+                <div class="md:col-span-1 border-b md:border-b-0 md:border-r border-slate-200 pb-4 md:pb-0 md:pr-6 flex flex-col items-center justify-center">
+                    <span class="text-sm font-bold text-slate-500 uppercase">Calculated Beta</span>
+                    <span id="beta-value" class="text-5xl font-black text-indigo-600 my-1">1.45</span>
+                    <span id="beta-label" class="text-xs font-medium text-slate-600 bg-slate-200/60 px-2 py-0.5 rounded">Moderate Recall</span>
+                </div>
+                <div class="md:col-span-2 md:pl-2">
+                    <h4 class="font-bold text-slate-900 text-lg mb-1">Plain English Interpretation</h4>
+                    <p id="beta-explanation" class="text-slate-600 text-sm leading-relaxed">...</p>
+                </div>
+            </div>
+
+            <!-- Share URL Component (Persistence Feature) -->
+            <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4 flex flex-col md:flex-row justify-between items-center gap-3">
+                <div class="text-center md:text-left">
+                    <h5 class="text-sm font-bold text-indigo-900">Persist or Share This Result</h5>
+                    <p class="text-xs text-indigo-700">This distinct link holds your response matrix and setup environment.</p>
+                </div>
+                <div class="flex w-full md:w-auto gap-2">
+                    <input type="text" id="share-url-input" readonly class="bg-white border border-indigo-200 text-xs px-3 py-2 rounded-lg text-slate-600 flex-grow max-w-xs md:max-w-sm overflow-hidden text-ellipsis whitespace-nowrap">
+                    <button onclick="copyShareUrl()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer shrink-0 border-none">Copy Link</button>
+                </div>
+            </div>
+
+            <div class="flex justify-center pt-2">
+                <button onclick="resetSurvey()" class="text-sm text-slate-500 hover:text-indigo-600 font-medium underline transition-colors cursor-pointer border-none bg-transparent">Start Over / Reset Survey</button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-100 border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+        Destiny Evidence
+    </footer>
+
+    <!-- JavaScript Logic Layer -->
+    <script>
+        // Global Configuration Defaults
+        let totalPapers = 1000;
+        let prevalence = 0.5; // 50% default
+
+        // Underlying precision and recall trade-off matrix coordinates
+        const baseRatios = [
+            { id: "Q1", optA: { p: 0.87, r: 0.70 }, optB: { p: 0.75, r: 0.90 } }, // Baseline Trade-off
+            { id: "Q2", optA: { p: 0.80, r: 0.80 }, optB: { p: 0.70, r: 0.92 } }, // Moderate Recall Bias
+            { id: "Q3", optA: { p: 0.75, r: 0.90 }, optB: { p: 0.60, r: 0.97 } }, // Aggressive Recall Bias
+            { id: "Q4", optA: { p: 0.65, r: 0.95 }, optB: { p: 0.50, r: 0.99 } }  // Extreme Dragnet
+        ];
+
+        let currentStep = 0;
+        let responses = {};
+
+        // Run immediately when script initializes
+        parseUrlParameters();
+
+        function parseUrlParameters() {
+            const urlParams = new URLSearchParams(window.location.search);
+            
+            // Check for direct configuration parameters
+            if (urlParams.has('total')) {
+                totalPapers = parseInt(urlParams.get('total')) || 1000;
+            }
+            if (urlParams.has('prevalence')) {
+                // Support both integer percentages (e.g. 20 for 20%) or decimals (0.2)
+                let pVal = parseFloat(urlParams.get('prevalence'));
+                if (pVal > 1) pVal = pVal / 100; 
+                prevalence = pVal || 0.5;
+            }
+
+            // UI Text Node Updates on the Welcome Screen
+            const totalPositives = Math.round(totalPapers * prevalence);
+            const totalNegatives = totalPapers - totalPositives;
+
+            document.getElementById('display-total').innerText = totalPapers.toLocaleString();
+            document.getElementById('display-prevalence').innerText = `${Math.round(prevalence * 100)}%`;
+            document.getElementById('display-positives').innerText = totalPositives.toLocaleString();
+            document.getElementById('display-negatives').innerText = totalNegatives.toLocaleString();
+
+            // Check if loading a completed saved state payload link
+            if (urlParams.has('data')) {
+                try {
+                    const decodedData = JSON.parse(atob(urlParams.get('data')));
+                    responses = decodedData.answers || {};
+                    if (decodedData.total) totalPapers = decodedData.total;
+                    if (decodedData.prevalence) prevalence = decodedData.prevalence;
+                    processAndDisplayResults();
+                } catch(e) {
+                    console.error("Failed to parse base64 configuration state token link.", e);
+                }
+            }
+        }
+
+        // Dynamically compute absolute item weights using the dataset reality constants
+        function getCalculatedQuestions() {
+            const totalPositive = totalPapers * prevalence;
+
+            return baseRatios.map(q => {
+                const goodA = Math.round(totalPositive * q.optA.r);
+                const missedA = totalPositive - goodA;
+                const junkA = Math.round(goodA * (1 - q.optA.p) / q.optA.p);
+
+                const goodB = Math.round(totalPositive * q.optB.r);
+                const missedB = totalPositive - goodB
+                const junkB = Math.round(goodB * (1 - q.optB.p) / q.optB.p);
+
+                return {
+                    id: q.id,
+                    optA: { good: goodA, missed: missedA, junk: junkA, p: q.optA.p, r: q.optA.r },
+                    optB: { good: goodB, missed: missedB, junk: junkB, p: q.optB.p, r: q.optB.r }
+                };
+            });
+        }
+
+        function startSurvey() {
+            document.getElementById('setup-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const currentQuestions = getCalculatedQuestions();
+            
+            if (currentStep >= currentQuestions.length) {
+                processAndDisplayResults();
+                return;
+            }
+
+            // Update UI Tracker steps
+            document.getElementById('question-number').innerText = `Scenario ${currentStep + 1} of ${currentQuestions.length}`;
+            document.getElementById('progress-bar').style.width = `${((currentStep + 1) / currentQuestions.length) * 100}%`;
+
+            const q = currentQuestions[currentStep];
+            document.getElementById('optA-good').innerText = q.optA.good.toLocaleString();
+            document.getElementById('optA-missed').innerText = q.optA.missed.toLocaleString();
+            document.getElementById('optA-junk').innerText = q.optA.junk.toLocaleString();
+            document.getElementById('optB-good').innerText = q.optB.good.toLocaleString();
+            document.getElementById('optB-missed').innerText = q.optB.missed.toLocaleString();
+            document.getElementById('optB-junk').innerText = q.optB.junk.toLocaleString();
+        }
+
+        function handleChoice(selection) {
+            const currentQuestions = getCalculatedQuestions();
+            const q = currentQuestions[currentStep];
+            responses[q.id] = selection;
+            currentStep++;
+            renderQuestion();
+        }
+
+        function getFBetaValue(p, r, beta) {
+            if (p === 0 && r === 0) return 0;
+            const betaSq = Math.pow(beta, 2);
+            return (1 + betaSq) * (p * r) / ((betaSq * p) + r);
+        }
+
+        function solveForBeta() {
+            let optimizedBeta = 1.0;
+            let lowestLoss = Infinity;
+            const currentQuestions = getCalculatedQuestions();
+
+            for (let b = 0.1; b <= 5.0; b += 0.01) {
+                let structuralLoss = 0;
+
+                currentQuestions.forEach(q => {
+                    const ans = responses[q.id];
+                    if(!ans) return;
+
+                    const scoreA = getFBetaValue(q.optA.p, q.optA.r, b);
+                    const scoreB = getFBetaValue(q.optB.p, q.optB.r, b);
+
+                    if (ans === "B" && scoreA > scoreB) {
+                        structuralLoss += Math.pow(scoreA - scoreB, 2);
+                    } else if (ans === "A" && scoreB > scoreA) {
+                        structuralLoss += Math.pow(scoreB - scoreA, 2);
+                    }
+                });
+
+                if (structuralLoss < lowestLoss) {
+                    lowestLoss = structuralLoss;
+                    optimizedBeta = b;
+                }
+            }
+            return parseFloat(optimizedBeta.toFixed(2));
+        }
+
+        function processAndDisplayResults() {
+            document.getElementById('setup-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+
+            const finalBeta = solveForBeta();
+            document.getElementById('beta-value').innerText = finalBeta;
+
+            let label = "Balanced";
+            let explanation = "";
+
+            if (finalBeta >= 2.5) {
+                label = "Extreme Dragnet";
+                explanation = "You completely prioritize Recall over Precision. You would rather sift through mountains of absolute trash than risk letting even a single relevant climate-health insight pass you by.";
+            } else if (finalBeta >= 1.6) {
+                label = "High Recall Focus";
+                explanation = "Recall is roughly twice as valuable to you as precision. You are perfectly comfortable knowing that a significant portion of the repository contains noise or secondary papers, as long as the system catches almost every critical research piece.";
+            } else if (finalBeta >= 1.1) {
+                label = "Moderate Recall";
+                explanation = "You lean comfortably towards Recall optimization vectors. You value wide comprehensive evidence capture but want standard baseline algorithmic limits to avoid clogging review resource constraints with garbage.";
+            } else if (finalBeta > 0.8) {
+                label = "Balanced Performance";
+                explanation = "You track close to an F1 equilibrium parameter baseline (beta=1). Precision and Recall hold completely proportional weight requirements in your repository operational goals structure metrics model.";
+            } else {
+                label = "High Precision Bias";
+                explanation = "You despise clutter. Clean repository indexing and strict categorical validation thresholds take complete precedence over comprehensive collection goals data pipelines.";
+            }
+
+            document.getElementById('beta-label').innerText = label;
+            document.getElementById('beta-explanation').innerText = explanation;
+
+            // Generate Persist-Link state payload containing configs AND answers matrix
+            const statePayload = {
+                total: totalPapers,
+                prevalence: prevalence,
+                answers: responses
+            };
+            const base64Payload = btoa(JSON.stringify(statePayload));
+            const sharingUrl = `${window.location.origin}${window.location.pathname}?total=${totalPapers}&prevalence=${prevalence}&data=${base64Payload}`;
+            document.getElementById('share-url-input').value = sharingUrl;
+        }
+
+        function copyShareUrl() {
+            const inputEl = document.getElementById('share-url-input');
+            inputEl.select();
+            inputEl.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(inputEl.value);
+            alert("URL Share configuration link successfully copied to your machine clipboard!");
+        }
+
+        function resetSurvey() {
+            currentStep = 0;
+            responses = {};
+            // Return back to clean URL containing original configurations only
+            const cleanUrl = `${window.location.pathname}?total=${totalPapers}&prevalence=${prevalence}`;
+            window.history.replaceState({}, document.title, cleanUrl);
+            document.getElementById('results-screen').classList.add('hidden');
+            document.getElementById('setup-screen').classList.remove('hidden');
+            parseUrlParameters();
+        }
+    </script>
+</body>
+</html>
