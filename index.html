@@ -58,9 +58,9 @@
                             <span class="text-xs font-semibold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded border border-emerald-200">Higher Precision</span>
                         </div>
                         <ul class="space-y-3 text-slate-600 text-sm">
-                            <li class="flex items-center"><span class="text-emerald-500 mr-2">✔</span> Catches <strong id="optA-good" class="text-slate-900 mx-1">X</strong> relevant climate/health papers</li>
-                            <li class="flex items-center"><span class="text-emerald-500 mr-2">❌</span> Misses <strong id="optA-missed" class="text-slate-900 mx-1">X</strong> relevant climate/health papers</li>
-                            <li class="flex items-center"><span class="text-amber-500 mr-2">⚠</span> Accidentally lets through <strong id="optA-junk" class="text-slate-900 mx-1">X</strong> junk papers</li>
+                            <li class="flex items-center"><span class="text-emerald-500 mr-2">✔</span> Catches <strong id="optA-good" class="text-slate-900 mx-1">X</strong> relevant papers<strong id="optA-recall" class="text-slate-900 mx-1">X</strong></li>
+                            <li class="flex items-center"><span class="text-emerald-500 mr-2">❌</span> Misses <strong id="optA-missed" class="text-slate-900 mx-1">X</strong> relevant papers</li>
+                            <li class="flex items-center"><span class="text-amber-500 mr-2">⚠</span> Accidentally lets through <strong id="optA-junk" class="text-slate-900 mx-1">X</strong> junk papers<strong id="optA-precision" class="text-slate-900 mx-1">X</strong></li>
                         </ul>
                     </div>
                     <div class="mt-6 w-full text-center bg-slate-100 group-hover:bg-indigo-600 group-hover:text-white text-slate-700 py-2.5 rounded-lg text-sm font-medium transition-colors">Select Option A</div>
@@ -74,9 +74,9 @@
                             <span class="text-xs font-semibold bg-sky-50 text-sky-700 px-2 py-0.5 rounded border border-sky-200">Higher Recall</span>
                         </div>
                         <ul class="space-y-3 text-slate-600 text-sm">
-                            <li class="flex items-center"><span class="text-emerald-500 mr-2">✔</span> Catches <strong id="optB-good" class="text-slate-900 mx-1">X</strong> relevant climate/health papers</li>
-                            <li class="flex items-center"><span class="text-emerald-500 mr-2">❌</span> Misses <strong id="optB-missed" class="text-slate-900 mx-1">X</strong> relevant climate/health papers</li>
-                            <li class="flex items-center"><span class="text-amber-500 mr-2">⚠</span> Accidentally lets through <strong id="optB-junk" class="text-slate-900 mx-1">X</strong> junk papers</li>
+                            <li class="flex items-center"><span class="text-emerald-500 mr-2">✔</span> Catches <strong id="optB-good" class="text-slate-900 mx-1">X</strong> relevant papers<strong id="optB-recall" class="text-slate-900 mx-1">X</strong></li>
+                            <li class="flex items-center"><span class="text-emerald-500 mr-2">❌</span> Misses <strong id="optB-missed" class="text-slate-900 mx-1">X</strong> relevant papers</li>
+                            <li class="flex items-center"><span class="text-amber-500 mr-2">⚠</span> Accidentally lets through <strong id="optB-junk" class="text-slate-900 mx-1">X</strong> junk papers<strong id="optB-precision" class="text-slate-900 mx-1">X</strong></li>
                         </ul>
                     </div>
                     <div class="mt-6 w-full text-center bg-slate-100 group-hover:bg-indigo-600 group-hover:text-white text-slate-700 py-2.5 rounded-lg text-sm font-medium transition-colors">Select Option B</div>
@@ -199,7 +199,7 @@
 
                 return {
                     id: q.id,
-                    optA: { good: goodA, missed: missedA, junk: junkA, p: q.optA.p, r: q.optA.r },
+                    optA: { good: goodA, missed: missedA, junk: junkA, p: q.optA.p, r: q.optA.r},
                     optB: { good: goodB, missed: missedB, junk: junkB, p: q.optB.p, r: q.optB.r }
                 };
             });
@@ -225,11 +225,15 @@
 
             const q = currentQuestions[currentStep];
             document.getElementById('optA-good').innerText = q.optA.good.toLocaleString();
+            document.getElementById('optA-recall').innerText = "Recall = " + q.optA.r.toLocaleString(undefined, { style: 'percent' });
+            document.getElementById('optA-precision').innerText = "Precision = " + q.optA.p.toLocaleString(undefined, { style: 'percent' });
             document.getElementById('optA-missed').innerText = q.optA.missed.toLocaleString();
             document.getElementById('optA-junk').innerText = q.optA.junk.toLocaleString();
             document.getElementById('optB-good').innerText = q.optB.good.toLocaleString();
             document.getElementById('optB-missed').innerText = q.optB.missed.toLocaleString();
             document.getElementById('optB-junk').innerText = q.optB.junk.toLocaleString();
+            document.getElementById('optB-recall').innerText = "Recall = " + q.optB.r.toLocaleString(undefined, { style: 'percent' });
+            document.getElementById('optB-precision').innerText = "Precision = " + q.optB.p.toLocaleString(undefined, { style: 'percent' });
         }
 
         function handleChoice(selection) {
