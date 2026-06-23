@@ -293,19 +293,19 @@
 
             if (finalBeta >= 2.5) {
                 label = "Extreme Dragnet";
-                explanation = "You completely prioritize Recall over Precision. You would rather sift through mountains of absolute trash than risk letting even a single relevant climate-health insight pass you by.";
+                explanation = "You prioritize Recall almost without exception. You would rather sift through a large volume of irrelevant material than risk missing a single relevant climate-health study.";
             } else if (finalBeta >= 1.6) {
                 label = "High Recall Focus";
-                explanation = "Recall is roughly twice as valuable to you as precision. You are perfectly comfortable knowing that a significant portion of the repository contains noise or secondary papers, as long as the system catches almost every critical research piece.";
+                explanation = "Recall matters roughly twice as much to you as precision. You are comfortable with a significant share of noise or secondary papers in the repository, provided the system captures nearly every critical piece of research.";
             } else if (finalBeta >= 1.1) {
                 label = "Moderate Recall";
-                explanation = "You lean comfortably towards Recall optimization vectors. You value wide comprehensive evidence capture but want standard baseline algorithmic limits to avoid clogging review resource constraints with garbage.";
+                explanation = "You lean toward recall optimization, but not without limits. You value broad, comprehensive evidence capture while applying reasonable filtering to avoid overwhelming review resources with low-value results.";
             } else if (finalBeta > 0.8) {
                 label = "Balanced Performance";
-                explanation = "You track close to an F1 equilibrium parameter baseline (beta=1). Precision and Recall hold completely proportional weight requirements in your repository operational goals structure metrics model.";
+                explanation = "You aim for an even balance between Recall and Precision, roughly equivalent to an F1 (β=1) target. Both metrics carry comparable weight in your view of the repository's goals.";
             } else {
                 label = "High Precision Bias";
-                explanation = "You despise clutter. Clean repository indexing and strict categorical validation thresholds take complete precedence over comprehensive collection goals data pipelines.";
+                explanation = "You prioritize a clean, well-curated repository. Strict relevance criteria and rigorous filtering take precedence over maximizing comprehensive coverage.";
             }
 
             document.getElementById('beta-label').innerText = label;
